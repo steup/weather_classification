@@ -54,3 +54,7 @@ CATKIN_IGNORE
 *.bag
 *.ckpt
 
+# Ignore all files in the Data directory
+catkin_ws/src/classifier_node/**/Cumulus_test_data/*
+*.jpg
+*.png
