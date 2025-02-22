@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  custom_noetic:
+    build: .
+    ipc: host 
+    container_name: custom_ros_noetic_container
+    command: roscore
+    volumes:
+      - /home/${USER}/ros_noetic_weatherclassifier/catkin_ws/:/home/ros_container/catkin_ws/
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    environment:
+      - DISPLAY=${DISPLAY}
+    deploy:
+      resources:
+        limits:
+          memory: 8g
+          cpus: 4.0
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "250m"
+        max-file: "10"
+
+networks:
+  default:
+    driver: bridge
+
+volumes:
+  catkin_ws:
+    driver: local
