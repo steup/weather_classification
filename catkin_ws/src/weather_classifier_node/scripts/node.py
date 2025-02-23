@@ -1,8 +1,9 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import rospy
 from std_msgs.msg import String
 from sensor_msgs.msg import CompressedImage
+from weather_classifier_node.msg import Weather
 import numpy as np
 import cv2 as cv
 
