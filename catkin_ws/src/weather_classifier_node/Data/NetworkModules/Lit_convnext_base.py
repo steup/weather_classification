@@ -1,7 +1,7 @@
 import torch
 import torch.nn as nn
 import torchvision
-from network_modules.Lit_Parent_Class import Lit_parent
+from src.weather_classifier_node.Data.NetworkModules.Lit_Parent_Class import Lit_parent
 
 
 class Lit_convnext_base(Lit_parent):
