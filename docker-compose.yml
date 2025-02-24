@@ -8,7 +8,7 @@ services:
     volumes:
       - /home/${USER}/ros_noetic_weatherclassifier/catkin_ws/:/home/ros_container/catkin_ws/
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
-    command: source /home/ros_container/catkin_ws/devel/setup.bash && roscore
+    command: source /home/ros_container/catkin_ws/devel/setup.bash && PATH=$PATH:~/catkin_ws/src/weather_classifier_node && roscore
     environment:
       - DISPLAY=${DISPLAY}
     deploy:

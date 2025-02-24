@@ -6,11 +6,14 @@ import torchvision.transforms.v2 as transform_lib
 import json
 import numpy as np
 import rospy
+import sys 
 from std_msgs.msg import String
 from sensor_msgs.msg import CompressedImage
 
+sys.path.append("~/catkin_ws/src/weather_classifier_node/Data/NetworkModules/Lit_convnext_base")
 from weather_classifier_node.msg import Weather
-from src.weather_classifier_node.Data.NetworkModules.Lit_convnext_base import Lit_convnext_base
+from weather_classifier_node.Data.NetworkModules.Lit_convnext_base import Lit_convnext_base
+
 
 def init_net():
     init_net.device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -48,7 +51,14 @@ def init_net():
     ])
     
 def image_listener_callback(data):
+    """ 
+    Callback Function for receiving image Data from Image-Topic
+    Time-it Result: %%timeit -n5 -r5
+    12.5 ms ± 330 μs
+    """
     if data.header.seq % 5 == 0:
+        classes = ['clear', 'cloudy', 'foggy', 'rainy', 'snowy', 'sunny']
+        #
         rospy.loginfo("I heard %s", data.header)
         t_arr = torch.from_numpy(np.fromstring(data.data, np.uint8))
         t_arr = init_net.transforms(t_arr)
@@ -56,16 +66,28 @@ def image_listener_callback(data):
         with torch.inference_mode():
             result = init_net.net(t_arr.unsqueeze(0).to(init_net.device))
 
-        classes = ['clear', 'cloudy', 'foggy', 'rainy', 'snowy', 'sunny']
         result = result.cpu().numpy()
         print([result[0][i].item() for i in range(6)])
         print(classes[np.argmax(result)])
         print(classes.index(classes[np.argmax(result)]))
         torch.cuda.empty_cache()
 
-        # Custom message befüllen!
+        # Custom message befüllen
+        weather_msg = Weather()
+        weather_msg.header.stamp = rospy.Time.now() 
+        weather_msg.header.frame_id = "weather_classifier"
 
-        image_listener.pub.publish()
+        weather_msg.ClearProbability  = result[0][0].item()
+        weather_msg.CloudyProbability = result[0][1].item()
+        weather_msg.FoggyProbability  = result[0][2].item()
+        weather_msg.NightProbability  = result[0][3].item()
+        weather_msg.RainyProbability  = result[0][4].item()
+        weather_msg.SnowyProbability  = result[0][5].item()
+
+        weather_msg.Class             = classes[np.argmax(result)]
+        weather_msg.ClassName         = classes.index(classes[np.argmax(result)])
+
+        image_listener.pub.publish(weather_msg)
     else:
         pass
 
@@ -77,6 +99,7 @@ def image_listener():
     rospy.spin()
 
 if __name__ == '__main__':
+    sys.path.append("~/catkin_ws/src/weather_classifier_node/Data/NetworkModules/Lit_convnext_base")
     init_net()
     try:
         image_listener()
