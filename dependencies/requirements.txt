@@ -18,4 +18,3 @@ pillow
 requests
 tqdm
 matplotlib
-cv2

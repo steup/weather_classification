@@ -32,15 +32,17 @@ RUN apt-get update && apt-get install -y \
     && chmod 0440 /etc/sudoers.d/${USERNAME} \
     && rm -rf /var/lib/apt/lists/*
 
-# COPY ros_noetic_weatherclassifier_entrypoint.sh /ros_entrypoint.sh
+# Copy the entrypoint script
+COPY entrypoint.sh /home/ros_container/entrypoint.sh
+RUN chmod +x /home/ros_container/entrypoint.sh
 
 # Set the working directory
 WORKDIR /home/ros_container/
 
 # Source the ROS setup script
 RUN echo "source /opt/ros/noetic/setup.bash" >> /home/${USERNAME}/.bashrc
-# Build the catkin workspace
-RUN /bin/bash -c "source /opt/ros/noetic/setup.bash"
+
+ENTRYPOINT ["/home/ros_container/entrypoint.sh"]
 
 # Set the default command to get a terminal
 CMD ["bash"]
