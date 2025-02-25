@@ -39,9 +39,6 @@ RUN chmod +x /home/ros_container/entrypoint.sh
 # Set the working directory
 WORKDIR /home/ros_container/
 
-# Source the ROS setup script
-RUN echo "source /opt/ros/noetic/setup.bash" >> /home/${USERNAME}/.bashrc
-
 ENTRYPOINT ["/home/ros_container/entrypoint.sh"]
 
 # Set the default command to get a terminal
