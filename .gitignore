@@ -57,3 +57,6 @@ CATKIN_IGNORE
 # Ignore all picture Data
 *.jpg
 *.png
+
+# Ignore .pt-files
+*.pt
