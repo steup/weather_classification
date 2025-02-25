@@ -12,6 +12,7 @@ from sensor_msgs.msg import CompressedImage
 from weather_classifier_node.msg import Weather
 
 def init_node():
+    # init_node.subscriber_topic = "/pylon_camera_node/image_raw/compressed"
     init_node.subscriber_topic = "/pylon_camera_node_front/image_raw/compressed"
     init_node.publisher_topic = "/weather_classifier_node/result"
     init_node.queue_size = 3
