@@ -12,8 +12,8 @@ from sensor_msgs.msg import CompressedImage
 from weather_classifier_node.msg import Weather
 
 def init_node():
-    # init_node.subscriber_topic = "/pylon_camera_node/image_raw/compressed"
-    init_node.subscriber_topic = "/pylon_camera_node_front/image_raw/compressed"
+    init_node.subscriber_topic = "/pylon_camera_node/image_raw/compressed"
+    # init_node.subscriber_topic = "/pylon_camera_node_front/image_raw/compressed"
     init_node.publisher_topic = "/weather_classifier_node/result"
     init_node.queue_size = 3
     #
@@ -40,7 +40,7 @@ def image_listener_callback(data):
             rospy.logerr("Error converting image: %s", str(e))
 
         tensor = torch.tensor(image).permute(2, 0, 1).float()
-        tensor = tensor / 255.0
+        # tensor = tensor / 255.0
         t_arr = init_node.transforms(tensor)
 
         with torch.inference_mode(): # 6.4 ms aus RTX 4060 TI
