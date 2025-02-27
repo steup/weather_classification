@@ -18,6 +18,7 @@ RUN apt-get update && apt-get install -y \
     python3-pip \
     sudo \
     tmux \
+    ros-noetic-image-publisher \
     && rm -rf /var/lib/apt/lists/*
 
 # Get the dependencies and install them
