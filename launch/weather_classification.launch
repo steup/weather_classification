@@ -1,0 +1,10 @@
+<launch>
+    <arg name="weather_model" default="weather_cls.pt" />
+
+    <node pkg="weather_classifier" type="node.py" name="weather_classification_node"
+        output="screen">
+        <param name="weather_model" value="$(arg weather_model)" />
+
+        <remap from="image" to="/vehicle_1/pylon_camera_node_rear/image_raw" />
+    </node>
+</launch>
