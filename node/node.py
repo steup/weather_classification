@@ -78,7 +78,7 @@ class WeatherClassifier:
             weather_msg.class_name         = self.classes[np.argmax(result)]
 
             rospy.loginfo("I guess it is %s, Classnumber is %s", weather_msg.class_name, weather_msg.class_index)
-            # rospy.loginfo(weather_msg)
+            rospy.loginfo(weather_msg)
             self._pub.publish(weather_msg)
         else:
             pass
