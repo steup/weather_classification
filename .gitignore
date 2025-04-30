@@ -1,3 +1,4 @@
+.vscode
 devel/
 logs/
 build/
@@ -42,7 +43,7 @@ qtcreator-*
 /planning/docs
 /planning/src
 
-*~
+.vscode/
 
 # Emacs
 .#*
