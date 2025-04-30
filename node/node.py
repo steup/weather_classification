@@ -47,12 +47,10 @@ class WeatherClassifier:
     
     
     def callback(self, image_msg):
-        """ 
-        This continues to be a Docstring
-        """
         rospy.loginfo_once("[Weather] Image Callback")
-        if image_msg.header.seq % 4 == 0:
-            
+        # We dont need to evaluate every image
+        # weather isnt changing that fast
+        if image_msg.header.seq % 10 == 0:
             cv_image = self._bridge.imgmsg_to_cv2(image_msg, desired_encoding='rgb8')
             tensor = torch.from_numpy(cv_image).permute((2, 0, 1)).float()
             tensor = self._transforms(tensor)
@@ -60,25 +58,23 @@ class WeatherClassifier:
             with torch.inference_mode(): # 6.4 ms aus RTX 4060 TI
                 result = self._model(tensor.unsqueeze(0).to(self._device))
 
-            result = softmax(result, dim=1)
-            result = result.cpu().numpy()
-            torch.cuda.empty_cache()
+            result = softmax(result, dim=1).cpu().numpy().squeez(0)
 
             weather_msg = Weather()
             weather_msg.header = image_msg.header
 
-            weather_msg.clear_probability  = result[0][0].item()
-            weather_msg.cloudy_probability = result[0][1].item()
-            weather_msg.foggy_probability  = result[0][2].item()
-            weather_msg.night_probability  = result[0][3].item()
-            weather_msg.rainy_probability  = result[0][4].item()
-            weather_msg.snowy_probability  = result[0][5].item()
+            clear, cloudy, foggy, night, rainy, snowy = result
+            weather_msg.clear_probability  = clear
+            weather_msg.cloudy_probability = cloudy
+            weather_msg.foggy_probability  = foggy
+            weather_msg.night_probability  = night
+            weather_msg.rainy_probability  = rainy
+            weather_msg.snowy_probability  = snowy
 
-            weather_msg.class_index        = self.classes.index(self.classes[np.argmax(result)])
-            weather_msg.class_name         = self.classes[np.argmax(result)]
+            weather_msg.class_index = np.argmax(result)
+            weather_msg.class_name  = self.classes[weather_msg.class_index]
 
-            rospy.loginfo("I guess it is %s, Classnumber is %s", weather_msg.class_name, weather_msg.class_index)
-            rospy.loginfo(weather_msg)
+            rospy.loginfo_throttle(60, f"[Weather|Cls] Its {weather_msg.class_name}")
             self._pub.publish(weather_msg)
         else:
             pass
