@@ -5,6 +5,6 @@
         output="screen">
         <param name="weather_model" value="$(arg weather_model)" />
 
-        <remap from="image" to="/vehicle_1/pylon_camera_node_front/image_raw" />
+        <remap from="image" to="/vehicle_1/front/pylon_camera/image_raw" />
     </node>
 </launch>
